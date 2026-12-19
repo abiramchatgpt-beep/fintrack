@@ -6,6 +6,7 @@ DB_PATH = Path("data/fintrack.db")
 
 def save_corrections(changes):
     """changes: list of (txn_id, new_category_name). Returns how many rows changed."""
+    changes = list(changes)
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
     category_ids = dict(conn.execute("SELECT name, category_id FROM categories").fetchall())

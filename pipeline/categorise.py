@@ -13,7 +13,7 @@ MODEL_PATH = Path("ml/category_model.joblib")
 MODEL_VERSION = "ml-v1"
 
 
-def categorise_all():
+def categorise_all(only_new=True):
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
     category_ids = seed_categories(conn)
@@ -22,9 +22,13 @@ def categorise_all():
 
     df = pd.read_sql(
         """SELECT txn_id, raw_description, amount_paise, txn_type, payment_mode
-           FROM transactions WHERE user_corrected = 0""",
+           FROM transactions WHERE user_corrected = 0""" + (" AND category_id IS NULL" if only_new else ""),
         conn,
     )
+    if df.empty:
+        conn.close()
+        print("Nothing to categorise")
+        return 0, 0
     df["clean_text"] = df["raw_description"].map(clean_narration)
     df["log_amount"] = np.log1p(df["amount_paise"] / 100)
 
@@ -54,7 +58,8 @@ def categorise_all():
     conn.commit()
     conn.close()
     print(f"Categorised {by_rules + by_ml} transactions: {by_rules} by rules, {by_ml} by ML")
+    return by_rules, by_ml
 
 
 if __name__ == "__main__":
-    categorise_all()
+    categorise_all(only_new=False)

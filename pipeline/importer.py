@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from pipeline.cleaning import detect_payment_mode
+
 DB_PATH = Path("data/fintrack.db")
 
 # The mapping spec: how each bank's columns map to our standard fields
@@ -51,6 +53,7 @@ def standardise(raw, fmt):
         amount = debit.fillna(credit)
 
     out["amount_paise"] = (amount * 100).round().astype("Int64")
+    out["payment_mode"] = out["raw_description"].map(detect_payment_mode)
 
     bad = out["txn_date"].isna() | out["amount_paise"].isna() | out["txn_type"].isna()
     return out[~bad], int(bad.sum())
@@ -94,10 +97,10 @@ def import_statement(csv_path, bank_code):
     before = conn.total_changes
     conn.executemany(
         """INSERT OR IGNORE INTO transactions
-           (account_id, batch_id, ref_no, txn_date, amount_paise, txn_type, raw_description)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+           (account_id, batch_id, ref_no, txn_date, amount_paise, txn_type, raw_description, payment_mode)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
         [
-            (account_id, batch_id, r.ref_no, r.txn_date, int(r.amount_paise), r.txn_type, r.raw_description)
+            (account_id, batch_id, r.ref_no, r.txn_date, int(r.amount_paise), r.txn_type, r.raw_description, r.payment_mode)
             for r in clean.itertuples()
         ],
     )

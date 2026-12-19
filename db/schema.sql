@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS transactions (
     category_id     INTEGER REFERENCES categories(category_id),
     merchant_id     INTEGER REFERENCES merchants(merchant_id),
     batch_id        INTEGER REFERENCES import_batches(batch_id),
+    ref_no          TEXT    NOT NULL,
     txn_date        TEXT    NOT NULL,
     amount_paise    INTEGER NOT NULL CHECK (amount_paise > 0),
     txn_type        TEXT    NOT NULL CHECK (txn_type IN ('debit', 'credit')),
@@ -51,7 +52,8 @@ CREATE TABLE IF NOT EXISTS transactions (
     user_corrected  INTEGER NOT NULL DEFAULT 0 CHECK (user_corrected IN (0, 1)),
     anomaly_score   REAL,
     is_anomaly      INTEGER NOT NULL DEFAULT 0 CHECK (is_anomaly IN (0, 1)),
-    created_at      TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at      TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (account_id, ref_no)
 );
 
 CREATE TABLE IF NOT EXISTS budgets (

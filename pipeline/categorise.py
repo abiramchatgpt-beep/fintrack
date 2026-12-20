@@ -10,7 +10,7 @@ from pipeline.rules import match_rule, seed_categories
 
 DB_PATH = Path("data/fintrack.db")
 MODEL_PATH = Path("ml/category_model.joblib")
-MODEL_VERSION = "ml-v1"
+VERSION_PATH = Path("ml/model_version.txt")
 
 
 def categorise_all(only_new=True):
@@ -19,6 +19,7 @@ def categorise_all(only_new=True):
     category_ids = seed_categories(conn)
     rules = list(pd.read_csv("data/rules.csv").itertuples(index=False, name=None))
     model = joblib.load(MODEL_PATH)
+    model_version = VERSION_PATH.read_text().strip() if VERSION_PATH.exists() else "ml-v1"
 
     df = pd.read_sql(
         """SELECT txn_id, raw_description, amount_paise, txn_type, payment_mode
@@ -43,7 +44,7 @@ def categorise_all(only_new=True):
             category, confidence, version = rule_category, 1.0, "rules"
             by_rules += 1
         else:
-            category, confidence, version = ml_category[i], float(ml_confidence[i]), MODEL_VERSION
+            category, confidence, version = ml_category[i], float(ml_confidence[i]), model_version
             by_ml += 1
         category_id = category_ids[category]
         conn.execute(

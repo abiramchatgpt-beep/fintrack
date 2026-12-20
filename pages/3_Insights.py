@@ -1,3 +1,4 @@
+from pipeline.anomalies import detect_anomalies, flagged_with_reasons
 import sqlite3
 from pathlib import Path
 
@@ -76,3 +77,22 @@ if st.button("Retrain now"):
         new_version = retrain()
     st.success(f"Model {new_version} is live. Check the review queue again.")
     st.rerun()
+st.subheader("Unusual transactions")
+st.caption("Possible duplicate payments, and amounts far from what you usually pay each merchant (Isolation Forest).")
+if st.button("Scan for anomalies"):
+    detect_anomalies()
+    st.rerun()
+
+flagged = flagged_with_reasons()
+if flagged.empty:
+    st.info("No unusual transactions flagged. Click Scan to check.")
+else:
+    st.dataframe(
+        flagged[["txn_date", "raw_description", "amount", "reason", "anomaly_score"]],
+        column_config={
+            "amount": st.column_config.NumberColumn("Amount (₹)", format="%.2f"),
+            "anomaly_score": st.column_config.ProgressColumn("Score", min_value=0, max_value=1),
+        },
+        hide_index=True,
+        width="stretch",
+    )    

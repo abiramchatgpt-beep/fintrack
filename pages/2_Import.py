@@ -1,3 +1,4 @@
+from pipeline.anomalies import detect_anomalies
 from pathlib import Path
 
 import pandas as pd
@@ -37,6 +38,7 @@ if uploaded is not None:
         with st.spinner("Importing..."):
             inserted = import_statement(path, bank)
             by_rules, by_ml = categorise_all(only_new=True)
+            detect_anomalies()
 
         duplicates = len(preview) - inserted
         st.success(f"Imported {inserted} new transactions ({duplicates} duplicates skipped).")

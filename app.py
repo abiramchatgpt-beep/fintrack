@@ -4,10 +4,19 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from pathlib import Path
+
+@st.cache_resource
+def build_demo():
+    if not Path("data/fintrack.db").exists():
+        import scripts.setup_demo
+
+
 DB_PATH = "data/fintrack.db"
 REVIEW_THRESHOLD = 0.70
 
 st.set_page_config(page_title="FinTrack", layout="wide")
+build_demo()
 
 
 def load_transactions():

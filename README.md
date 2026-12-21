@@ -17,7 +17,7 @@ uncertain ones to a human for review. Every correction makes the model better.
 | December batch with new merchants, before feedback | 74.0% |
 | Same batch after 20 human corrections + retrain | 95.3% |
 
-- Review queue shrank from **52 → 15** transactions after one feedback cycle
+- Review queue shrank from **52 → 15** transactions aftergit add README.md requirements.txt docs/ one feedback cycle
 - Anomaly detection caught **4 / 4** planted anomalies (duplicate payment, inflated salary, unusual purchases)
 
 ## How it works
